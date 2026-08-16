@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>Recrue-Zone — Markdown Workstation</title>
+<meta name="description" content="Éditeur Markdown complet qui tourne entièrement dans le navigateur : hors-ligne, sans compte, sans serveur, sans dépendance externe.">
+<meta name="theme-color" content="#12101a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#faf9fb" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Recrue-Zone — Markdown Workstation">
+<meta property="og:description" content="Éditeur Markdown hors-ligne, zéro dépendance, zéro serveur.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312101a'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='19' fill='%23c9b3ff' text-anchor='middle'%3E%E2%97%89%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<a class="skip-link" href="#editor">Aller à l'éditeur</a>
+
+<header class="topbar">
+  <button class="icon-btn side-toggle" data-act="sidebar" title="Panneau latéral (Ctrl+\)" aria-label="Afficher ou masquer le panneau latéral">☰</button>
+
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">◉</span>
+    <span class="brand-text">
+      <strong>Recrue-Zone</strong>
+      <span class="brand-sub">edit · preview · export</span>
+    </span>
+  </div>
+
+  <div class="topbar-tools" role="toolbar" aria-label="Actions du document">
+    <button class="btn" data-act="new" title="Nouveau document (Ctrl+Alt+N)"><span aria-hidden="true">＋</span> Nouveau</button>
+    <button class="btn" data-act="open-files" title="Ouvrir des fichiers .md"><span aria-hidden="true">↥</span> Ouvrir</button>
+    <button class="btn" data-act="open-dir" title="Ouvrir un dossier de travail" data-needs="fsapi"><span aria-hidden="true">🗀</span> Dossier</button>
+    <button class="btn btn-accent" data-act="save" title="Enregistrer (Ctrl+S)"><span aria-hidden="true">▣</span> Enregistrer</button>
+
+    <div class="menu" data-menu>
+      <button class="btn" aria-expanded="false" aria-haspopup="true" data-menu-button>Exporter <span aria-hidden="true">▾</span></button>
+      <div class="menu-panel" role="menu" hidden>
+        <button role="menuitem" data-act="export-md">Fichier Markdown (.md)</button>
+        <button role="menuitem" data-act="export-html">Page HTML autonome (.html)</button>
+        <button role="menuitem" data-act="export-print">Imprimer / PDF…</button>
+        <button role="menuitem" data-act="export-zip">Tous les fichiers (.zip)</button>
+        <hr>
+        <button role="menuitem" data-act="copy-html">Copier le HTML</button>
+        <button role="menuitem" data-act="copy-rich">Copier en texte enrichi</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="viewswitch" role="group" aria-label="Mode d'affichage">
+      <button class="vbtn" data-view="split" aria-pressed="true" title="Vue partagée (Ctrl+1)"><span aria-hidden="true">▥</span><span class="vlabel">Split</span></button>
+      <button class="vbtn" data-view="editor" aria-pressed="false" title="Éditeur seul (Ctrl+2)"><span aria-hidden="true">✎</span><span class="vlabel">Édition</span></button>
+      <button class="vbtn" data-view="preview" aria-pressed="false" title="Aperçu seul (Ctrl+3)"><span aria-hidden="true">◱</span><span class="vlabel">Aperçu</span></button>
+    </div>
+    <button class="icon-btn" data-act="palette" title="Palette de commandes (Ctrl+K)" aria-label="Palette de commandes">⌘</button>
+    <button class="icon-btn" data-act="theme" title="Changer de thème" aria-label="Changer de thème">◐</button>
+    <button class="icon-btn" data-act="help" title="Aide et raccourcis (F1)" aria-label="Aide">?</button>
+  </div>
+</header>
+
+<main class="shell" id="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Documents et plan">
+    <div class="side-tabs" role="tablist">
+      <button role="tab" class="side-tab is-active" data-side="files" aria-selected="true">Fichiers</button>
+      <button role="tab" class="side-tab" data-side="outline" aria-selected="false">Plan</button>
+    </div>
+
+    <div class="side-panel" data-panel="files">
+      <div class="dirline" id="dirline" title="Emplacement de travail">
+        <span aria-hidden="true">🗀</span> <span id="dirname">mémoire du navigateur</span>
+      </div>
+      <label class="dropzone" id="dropzone" for="file-input">
+        <span class="dz-icon" aria-hidden="true">⬆</span>
+        <span class="dz-text">Déposer des <b>.md</b> ici<br><small>ou cliquer pour parcourir</small></span>
+      </label>
+      <input type="file" id="file-input" accept=".md,.markdown,.mdown,.txt" multiple hidden>
+      <ul class="filelist" id="filelist" role="list"></ul>
+
+      <details class="repofiles" id="repofiles" hidden open>
+        <summary>Dossier du dépôt <span class="repo-count" id="repo-count"></span></summary>
+        <ul class="filelist" id="repolist" role="list"></ul>
+      </details>
+    </div>
+
+    <div class="side-panel" data-panel="outline" hidden>
+      <nav class="outline" id="outline" aria-label="Plan du document"></nav>
+    </div>
+  </aside>
+
+  <div class="gutter gutter-side" id="gutter-side" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Redimensionner le panneau latéral"></div>
+
+  <section class="workspace" data-view="split">
+    <div class="tabstrip" id="tabstrip" role="tablist" aria-label="Documents ouverts"></div>
+
+    <div class="panes" id="panes">
+      <div class="pane pane-editor">
+        <div class="formatbar" role="toolbar" aria-label="Mise en forme">
+          <button class="fbtn" data-md="h" title="Titre (Ctrl+H)">H</button>
+          <button class="fbtn" data-md="bold" title="Gras (Ctrl+B)"><b>B</b></button>
+          <button class="fbtn" data-md="italic" title="Italique (Ctrl+I)"><i>I</i></button>
+          <button class="fbtn" data-md="strike" title="Barré"><s>S</s></button>
+          <button class="fbtn" data-md="code" title="Code en ligne">&lt;/&gt;</button>
+          <span class="fsep"></span>
+          <button class="fbtn" data-md="link" title="Lien (Ctrl+K sur sélection)">🔗</button>
+          <button class="fbtn" data-md="image" title="Image">🖼</button>
+          <button class="fbtn" data-md="quote" title="Citation">❝</button>
+          <button class="fbtn" data-md="ul" title="Liste à puces">•</button>
+          <button class="fbtn" data-md="ol" title="Liste numérotée">1.</button>
+          <button class="fbtn" data-md="task" title="Case à cocher">☑</button>
+          <button class="fbtn" data-md="table" title="Tableau">▦</button>
+          <button class="fbtn" data-md="fence" title="Bloc de code">▤</button>
+          <button class="fbtn" data-md="hr" title="Filet">—</button>
+          <span class="fsep"></span>
+          <button class="fbtn" data-act="find" title="Rechercher / remplacer (Ctrl+F)">⌕</button>
+          <button class="fbtn" data-act="focus-mode" title="Mode concentration">◎</button>
+        </div>
+
+        <div class="editor-wrap">
+          <textarea id="editor" spellcheck="true" autocomplete="off" autocapitalize="off"
+            aria-label="Éditeur Markdown"
+            placeholder="# Commencez à écrire…&#10;&#10;Ctrl+K ouvre la palette de commandes."></textarea>
+        </div>
+      </div>
+
+      <div class="gutter gutter-panes" id="gutter-panes" role="separator" aria-orientation="vertical" tabindex="0" aria-label="Redimensionner les panneaux"></div>
+
+      <div class="pane pane-preview">
+        <article class="md-body" id="preview" tabindex="0"></article>
+      </div>
+    </div>
+
+    <footer class="statusbar" id="statusbar">
+      <span class="st" id="st-state">prêt</span>
+      <span class="st-sep"></span>
+      <span class="st" id="st-counts">0 mots · 0 signes</span>
+      <span class="st-sep"></span>
+      <span class="st" id="st-read">0 min de lecture</span>
+      <span class="st-grow"></span>
+      <span class="st" id="st-cursor">L1:C1</span>
+      <span class="st-sep"></span>
+      <label class="st st-toggle"><input type="checkbox" id="sync-scroll" checked> défilement lié</label>
+    </footer>
+  </section>
+</main>
+
+<!-- Barre de recherche ------------------------------------------------->
+<div class="findbar" id="findbar" hidden>
+  <input type="search" id="find-input" placeholder="Rechercher" aria-label="Rechercher">
+  <input type="text" id="replace-input" placeholder="Remplacer par" aria-label="Remplacer par">
+  <span class="find-count" id="find-count">0/0</span>
+  <button class="btn btn-sm" data-act="find-prev" aria-label="Précédent">↑</button>
+  <button class="btn btn-sm" data-act="find-next" aria-label="Suivant">↓</button>
+  <button class="btn btn-sm" data-act="replace-one">Remplacer</button>
+  <button class="btn btn-sm" data-act="replace-all">Tout</button>
+  <button class="icon-btn" data-act="find-close" aria-label="Fermer">✕</button>
+</div>
+
+<!-- Palette de commandes ------------------------------------------------>
+<div class="overlay" id="palette" hidden>
+  <div class="palette-box" role="dialog" aria-modal="true" aria-label="Palette de commandes">
+    <input type="text" id="palette-input" placeholder="Tapez une commande ou un nom de fichier…" aria-label="Commande" autocomplete="off">
+    <ul class="palette-list" id="palette-list" role="listbox"></ul>
+    <div class="palette-hint"><kbd>↑</kbd><kbd>↓</kbd> naviguer · <kbd>Entrée</kbd> exécuter · <kbd>Échap</kbd> fermer</div>
+  </div>
+</div>
+
+<!-- Aide ---------------------------------------------------------------->
+<div class="overlay" id="help" hidden>
+  <div class="help-box" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <button class="icon-btn help-close" data-act="close-help" aria-label="Fermer">✕</button>
+    <h2 id="help-title">Raccourcis</h2>
+    <div class="help-grid">
+      <div>
+        <h3>Fichiers</h3>
+        <dl>
+          <dt><kbd>Ctrl</kbd>+<kbd>S</kbd></dt><dd>Enregistrer</dd>
+          <dt><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>N</kbd></dt><dd>Nouveau document</dd>
+          <dt><kbd>Ctrl</kbd>+<kbd>O</kbd></dt><dd>Ouvrir des fichiers</dd>
+          <dt><kbd>Ctrl</kbd>+<kbd>K</kbd></dt><dd>Palette de commandes</dd>
+          <dt><kbd>Ctrl</kbd>+<kbd>P</kbd></dt><dd>Aller à un fichier</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Édition</h3>
+        <dl>
+          <dt><kbd>Ctrl</kbd>+<kbd>B</kbd></dt><dd>Gras</dd>
+          <dt><kbd>Ctrl</kbd>+<kbd>I</kbd></dt><dd>Italique</dd>
+          <dt><kbd>Ctrl</kbd>+<kbd>H</kbd></dt><dd>Titre (niveau suivant)</dd>
+          <dt><kbd>Ctrl</kbd>+<kbd>F</kbd></dt><dd>Rechercher / remplacer</dd>
+          <dt><kbd>Tab</kbd></dt><dd>Indenter la sélection</dd>
+          <dt><kbd>Alt</kbd>+<kbd>↑</kbd>/<kbd>↓</kbd></dt><dd>Déplacer la ligne</dd>
+          <dt><kbd>Ctrl</kbd>+<kbd>D</kbd></dt><dd>Dupliquer la ligne</dd>
+        </dl>
+      </div>
+      <div>
+        <h3>Affichage</h3>
+        <dl>
+          <dt><kbd>Ctrl</kbd>+<kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd></dt><dd>Split / Édition / Aperçu</dd>
+          <dt><kbd>F1</kbd></dt><dd>Cette aide</dd>
+          <dt><kbd>Échap</kbd></dt><dd>Fermer les surcouches</dd>
+        </dl>
+        <h3>Bon à savoir</h3>
+        <p class="help-note">Tout reste dans votre navigateur : aucun compte, aucun serveur, aucune requête réseau. Avec Chrome ou Edge, le bouton <b>Dossier</b> ouvre un vrai répertoire de votre disque et <kbd>Ctrl</kbd>+<kbd>S</kbd> écrit directement dedans.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script src="assets/highlight.js"></script>
+<script src="assets/markdown.js"></script>
+<script src="assets/storage.js"></script>
+<script src="assets/editor.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

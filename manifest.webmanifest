@@ -1,0 +1,44 @@
+{
+  "name": "Recrue-Zone — Markdown Workstation",
+  "short_name": "Recrue-Zone",
+  "description": "Éditeur Markdown complet qui tourne entièrement dans le navigateur : hors-ligne, sans compte, sans serveur, sans dépendance externe.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#100e18",
+  "theme_color": "#100e18",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nouveau document",
+      "short_name": "Nouveau",
+      "url": "./?new=1"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./",
+      "accept": {
+        "text/markdown": [".md", ".markdown", ".mdown"],
+        "text/plain": [".txt"]
+      }
+    }
+  ]
+}

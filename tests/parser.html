@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tests — moteur Markdown</title>
+<style>
+  :root { color-scheme: dark; }
+  body {
+    font: 14px/1.6 ui-monospace, Menlo, Consolas, monospace;
+    background: #100e18; color: #ece7f7; margin: 0; padding: 24px;
+  }
+  h1 { font-size: 18px; margin: 0 0 4px; color: #c3aaf5; }
+  .sub { color: #837a9b; margin-bottom: 20px; font-size: 12px; }
+  .summary { padding: 14px 18px; border-radius: 10px; margin-bottom: 20px; font-size: 15px; border: 1px solid #302842; }
+  .summary.ok { background: rgba(87,224,143,.1); border-color: #2f8f5b; color: #57e08f; }
+  .summary.ko { background: rgba(255,122,146,.1); border-color: #ff7a92; color: #ff7a92; }
+  .group { margin-bottom: 18px; }
+  .group h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #a88ee0; margin: 0 0 6px; }
+  .case { padding: 5px 10px; border-left: 2px solid #302842; font-size: 12.5px; }
+  .case.pass { color: #b9b0cf; border-left-color: #2f8f5b; }
+  .case.fail { color: #ff7a92; border-left-color: #ff7a92; background: rgba(255,122,146,.07); }
+  .case pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-all; color: #837a9b; font-size: 11.5px; }
+  .badge { display: inline-block; width: 16px; }
+</style>
+</head>
+<body>
+
+<h1>Tests du moteur Markdown</h1>
+<p class="sub">Aucun runner, aucune dépendance : cette page se teste elle-même. Rechargez pour rejouer.</p>
+<div class="summary" id="summary">exécution…</div>
+<div id="out"></div>
+
+<script src="../assets/highlight.js"></script>
+<script src="../assets/markdown.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var groups = [];
+  var current = null;
+  var pass = 0, fail = 0;
+
+  function group(name) { current = { name: name, cases: [] }; groups.push(current); }
+
+  function check(label, ok, detail) {
+    current.cases.push({ label: label, ok: ok, detail: detail });
+    ok ? pass++ : fail++;
+  }
+
+  function html(src) { return MD.render(src).html; }
+
+  /** Le rendu contient-il ce fragment ? */
+  function has(label, src, fragment) {
+    var out = html(src);
+    check(label, out.indexOf(fragment) !== -1, out.indexOf(fragment) === -1 ? out : null);
+  }
+
+  function hasNot(label, src, fragment) {
+    var out = html(src);
+    check(label, out.indexOf(fragment) === -1, out.indexOf(fragment) !== -1 ? out : null);
+  }
+
+  /* ---------------------------------------------------------------- */
+
+  group('Titres');
+  has('ATX niveau 1', '# Titre', '<h1 id="titre"');
+  has('ATX niveau 6', '###### Six', '<h6 id="six"');
+  has('7 dièses = paragraphe', '####### Sept', '<p>####### Sept</p>');
+  has('dièses de fermeture retirés', '## Milieu ##', '>Milieu</h2>');
+  has('setext niveau 1', 'Titre\n=====', '<h1 id="titre"');
+  has('setext niveau 2 prime sur le filet', 'Titre\n-----', '<h2 id="titre"');
+  has('identifiants uniques', '# A\n\n# A', 'id="a-2"');
+  has('accents translittérés', '# Éducation permanente', 'id="education-permanente"');
+
+  group('Emphases');
+  has('gras', '**gras**', '<strong>gras</strong>');
+  has('italique', '*ital*', '<em>ital</em>');
+  has('gras + italique', '***les deux***', '<strong><em>les deux</em></strong>');
+  has('barré', '~~parti~~', '<del>parti</del>');
+  has('surligné', '==vu==', '<mark>vu</mark>');
+  has('imbrication', '**gras avec *ital* dedans**', '<em>ital</em>');
+  hasNot('snake_case intact', 'nom_de_variable_ici', '<em>');
+  has('astérisque échappé', '\\*littéral\\*', '*littéral*');
+  has('code en ligne', '`du code`', '<code>du code</code>');
+  has('code avec accents graves', '`` a ` b ``', '<code>a ` b</code>');
+
+  group('Listes');
+  has('puces', '- a\n- b', '<li>a</li>');
+  has('ordonnée avec départ', '3. trois\n4. quatre', 'start="3"');
+  has('imbrication', '- a\n  - b', '<ul>\n<li>b</li>\n</ul>');
+  has('tâche cochée', '- [x] fait', 'checked');
+  has('tâche à faire', '- [ ] pas fait', 'class="md-task"');
+  has('liste serrée sans <p>', '- a\n- b', '<li>a</li>');
+  has('liste lâche avec <p>', '- a\n\n- b', '<li><p>a</p></li>');
+  has('paragraphe dans un élément', '1. un\n\n   suite', '<p>suite</p>');
+
+  group('Blocs');
+  has('citation', '> cité', '<blockquote><p>cité</p></blockquote>');
+  has('citation imbriquée', '> a\n> > b', '<blockquote><p>b</p></blockquote>');
+  has('encart d\'avertissement', '> [!WARNING]\n> gare', 'md-callout-warning');
+  has('encart d\'astuce', '> [!TIP]\n> hop', 'md-callout-tip');
+  has('filet', '---', '<hr>');
+  has('filet en astérisques', '***', '<hr>');
+  has('code clôturé', '```\nx\n```', '<pre><code>x</code></pre>');
+  has('langage annoncé', '```js\nlet a\n```', 'language-js');
+  has('code indenté', '    indenté', '<pre><code>indenté</code></pre>');
+  has('clôture non fermée tolérée', '```js\nconst a=1;', 'md-codeblock');
+  has('frontmatter retiré', '---\ntitle: x\n---\n\n# T', '<h1 id="t"');
+
+  group('Tableaux');
+  has('en-tête', '| a | b |\n|---|---|\n| 1 | 2 |', '<th>a</th>');
+  has('alignement à droite', '| a |\n|--:|\n| 1 |', 'text-align:right');
+  has('alignement centré', '| a |\n|:-:|\n| 1 |', 'text-align:center');
+  has('barre échappée', '| a |\n|---|\n| x\\|y |', 'x|y');
+  has('tableau sans corps', '| a |\n|---|', '<thead>');
+
+  group('Liens, images, notes');
+  has('lien', '[t](https://ex.com)', 'href="https://ex.com"');
+  has('titre du lien', '[t](https://ex.com "T")', 'title="T"');
+  has('lien de référence', '[t][r]\n\n[r]: https://ex.com', 'href="https://ex.com"');
+  has('référence manquante = texte brut', '[t][absent]', '[t][absent]');
+  has('image', '![alt](i.png)', '<img src="i.png" alt="alt"');
+  has('autolien', '<https://ex.com>', 'href="https://ex.com"');
+  has('courriel', '<a@b.co>', 'href="mailto:a@b.co"');
+  has('URL nue', 'voir https://ex.com ici', 'href="https://ex.com"');
+  has('note numérotée', 'texte[^a]\n\n[^a]: la note', 'id="fn-1"');
+  has('retour de note', 'texte[^a]\n\n[^a]: la note', 'md-fnback');
+
+  group('Échappement et entités');
+  has('esperluette seule', 'AT&T', 'AT&amp;T');
+  has('entité conservée', '&amp; &#233; &eacute;', '&amp; &#233; &eacute;');
+  has('chevron échappé', 'a < b', 'a &lt; b');
+  has('retour forcé', 'a  \nb', '<br>');
+
+  group('Sécurité (injections)');
+  var attacks = [
+    ['javascript: dans un lien', '[x](javascript:alert(1))'],
+    ['javascript: en casse mêlée', '<a href="jAvAsCrIpT:alert(1)">y</a>'],
+    ['vbscript:', '[x](vbscript:msgbox(1))'],
+    ['data:text/html en image', '![](data:text/html;base64,PHN2Zz4=)'],
+    // Concaténé pour ne pas fermer ce bloc <script> lors de l'analyse HTML.
+    ['balise script', '<scr' + 'ipt>alert(1)</scr' + 'ipt>'],
+    ['attribut onerror', '<img src=x onerror=alert(1)>'],
+    ['attribut onmouseover', '<div onmouseover="alert(1)">a</div>'],
+    ['iframe', '<iframe src="https://evil.example"></iframe>'],
+    ['svg onload', '<svg onload=alert(1)>'],
+    ['objet incorporé', '<object data="x.swf"></object>'],
+    ['formulaire', '<form action="/x"><input name="p"></form>'],
+    ['balise style', '<style>body{display:none}</style>'],
+    ['entité encodée', '<a href="javascript&colon;alert(1)">z</a>']
+  ];
+  attacks.forEach(function (a) {
+    var probe = document.createElement('div');
+    probe.innerHTML = html(a[1]);
+    var bad = probe.querySelectorAll('script,iframe,object,embed,form,input,style,link').length;
+    Array.prototype.forEach.call(probe.querySelectorAll('*'), function (node) {
+      Array.prototype.forEach.call(node.attributes, function (attr) {
+        if (attr.name.toLowerCase().indexOf('on') === 0) bad++;
+        if ((attr.name === 'href' || attr.name === 'src') &&
+            /^\s*(javascript|vbscript|data:text)/i.test(attr.value.replace(/[\s\u0000-\u0020]/g, ''))) bad++;
+      });
+    });
+    check(a[0] + ' neutralisée', bad === 0, bad ? probe.innerHTML : null);
+  });
+
+  group('Robustesse');
+  check('document vide', html('') === '');
+  check('espaces seuls', html('   \n\n  ').trim() === '');
+  check('balise inconnue ne bloque pas', html('<signature>x</signature>').length > 0);
+  check('emphase non fermée', html('**sans fin').indexOf('<p>') === 0);
+  check('imbrication profonde', (html('- a\n  - b\n    - c\n      - d').match(/<ul>/g) || []).length === 4);
+  check('ligne très longue', html(new Array(5001).join('a')).length > 5000);
+  (function () {
+    var big = [];
+    for (var i = 0; i < 400; i++) big.push('## Section ' + i, '', 'Du texte **gras** et `code`.', '', '- a', '- b', '');
+    var t0 = performance.now();
+    var out = MD.render(big.join('\n'));
+    var ms = performance.now() - t0;
+    check('2 800 lignes rendues en moins de 400 ms (' + ms.toFixed(0) + ' ms)', ms < 400);
+    check('sommaire complet (400 titres)', out.toc.length === 400, 'obtenu : ' + out.toc.length);
+  })();
+
+  group('Coloration syntaxique');
+  check('js : mot-clé', HL.highlight('const a = 1', 'js').indexOf('tok-keyword') !== -1);
+  check('js : chaîne', HL.highlight('"texte"', 'js').indexOf('tok-string') !== -1);
+  check('python : commentaire', HL.highlight('# note', 'python').indexOf('tok-comment') !== -1);
+  check('css : propriété', HL.highlight('a { color: red }', 'css').indexOf('tok-property') !== -1);
+  check('json : clé', HL.highlight('{"a": 1}', 'json').indexOf('tok-property') !== -1);
+  check('bash : commande', HL.highlight('git status', 'bash').indexOf('tok-builtin') !== -1);
+  check('diff : ajout', HL.highlight('+ligne', 'diff').indexOf('tok-diff-add') !== -1);
+  check('html : balise', HL.highlight('<p>x</p>', 'html').indexOf('tok-tag') !== -1);
+  check('langage inconnu échappé', HL.highlight('<b>', 'brainfuck').indexOf('&lt;b&gt;') !== -1);
+  check('alias ts → typescript', HL.supports('ts'));
+  check('sortie toujours échappée', HL.highlight('a < b && c', 'js').indexOf('<b') === -1);
+
+  /* ---------------------------------------------------------------- */
+
+  var out = document.getElementById('out');
+  groups.forEach(function (g) {
+    var wrap = document.createElement('div');
+    wrap.className = 'group';
+    var h = document.createElement('h2');
+    h.textContent = g.name + ' (' + g.cases.filter(function (c) { return c.ok; }).length + '/' + g.cases.length + ')';
+    wrap.appendChild(h);
+    g.cases.forEach(function (c) {
+      var d = document.createElement('div');
+      d.className = 'case ' + (c.ok ? 'pass' : 'fail');
+      d.innerHTML = '<span class="badge">' + (c.ok ? '✓' : '✕') + '</span>' + MD.escape(c.label);
+      if (!c.ok && c.detail) {
+        var pre = document.createElement('pre');
+        pre.textContent = String(c.detail).slice(0, 400);
+        d.appendChild(pre);
+      }
+      wrap.appendChild(d);
+    });
+    out.appendChild(wrap);
+  });
+
+  var summary = document.getElementById('summary');
+  summary.className = 'summary ' + (fail ? 'ko' : 'ok');
+  summary.textContent = fail
+    ? fail + ' échec(s) sur ' + (pass + fail) + ' assertions'
+    : pass + ' assertions, aucun échec.';
+  document.title = (fail ? '✕ ' : '✓ ') + document.title;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Recrue-Zone">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c3aaf5"/>
+      <stop offset="1" stop-color="#57e08f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="#100e18"/>
+  <rect x="24" y="24" width="464" height="464" rx="88" fill="none" stroke="url(#g)" stroke-width="6" opacity=".35"/>
+  <circle cx="256" cy="196" r="52" fill="none" stroke="url(#g)" stroke-width="18"/>
+  <circle cx="256" cy="196" r="17" fill="#c3aaf5"/>
+  <path d="M132 316h248M132 366h182" stroke="#c3aaf5" stroke-width="20" stroke-linecap="round" opacity=".85"/>
+  <path d="M132 416h96" stroke="#57e08f" stroke-width="20" stroke-linecap="round"/>
+</svg>

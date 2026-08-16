@@ -1,0 +1,86 @@
+{
+  "label": "Dossier du dépôt",
+  "path": "markdown/",
+  "files": [
+    {
+      "file": "5_verites.md",
+      "title": "Le paradoxe belge :",
+      "bytes": 7448
+    },
+    {
+      "file": "EATME.md",
+      "title": "Fonctionnalités d'édition avancées",
+      "bytes": 8436
+    },
+    {
+      "file": "WARNING.md",
+      "title": "Alerte Fiction Réaliste",
+      "bytes": 18855
+    },
+    {
+      "file": "avertissement.md",
+      "title": "⭕ WARNING ⭕",
+      "bytes": 11707
+    },
+    {
+      "file": "dossier_blanc.md",
+      "title": "Dossier Blanc :",
+      "bytes": 18940
+    },
+    {
+      "file": "guide.md",
+      "title": "SUIVEZ LE GUIDE",
+      "bytes": 12787
+    },
+    {
+      "file": "man.md",
+      "title": "Manuel de Formation",
+      "bytes": 22442
+    },
+    {
+      "file": "mission.md",
+      "title": "AEGIS RECRUTE",
+      "bytes": 7220
+    },
+    {
+      "file": "offre.md",
+      "title": "Offre d’emploi",
+      "bytes": 3909
+    },
+    {
+      "file": "omg.md",
+      "title": "La Diplomatie à la Croisée des Chemins :",
+      "bytes": 9333
+    },
+    {
+      "file": "partenariat.md",
+      "title": "Proposition de Partenariat :",
+      "bytes": 12141
+    },
+    {
+      "file": "plan-b.md",
+      "title": "Préviously (version longue)",
+      "bytes": 22507
+    },
+    {
+      "file": "postuler.md",
+      "title": "OFFRE D’EMPLOI",
+      "bytes": 7338
+    },
+    {
+      "file": "readme.md",
+      "title": "Solutions rapides",
+      "bytes": 1111
+    },
+    {
+      "file": "sauron.md",
+      "title": "sauron.md",
+      "bytes": 3148
+    },
+    {
+      "file": "service.md",
+      "title": "Offre de Service",
+      "bytes": 18684
+    }
+  ]
+}
