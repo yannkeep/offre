@@ -1,3 +1,6 @@
+> BUG : l'export marche pas !
+> [Ici](https://ouaisfieu.github.io/offre/) ça marche https://ouaisfieu.github.io/offre/
+
 # Recrue-Zone — Markdown Workstation
 
 Un atelier Markdown qui tourne **entièrement dans le navigateur**. Pas de compte,
